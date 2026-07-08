@@ -1,0 +1,13 @@
+# Target labels
+ bootloader
+# Source files and their labels
+D:/from desktop/AAAAzhuoran/1.soulsync/NFC_test/NFC_Debug_Test/build_flashable/CMakeFiles/bootloader
+D:/from desktop/AAAAzhuoran/1.soulsync/NFC_test/NFC_Debug_Test/build_flashable/CMakeFiles/bootloader.rule
+D:/from desktop/AAAAzhuoran/1.soulsync/NFC_test/NFC_Debug_Test/build_flashable/CMakeFiles/bootloader-complete.rule
+D:/from desktop/AAAAzhuoran/1.soulsync/NFC_test/NFC_Debug_Test/build_flashable/bootloader-prefix/src/bootloader-stamp/bootloader-build.rule
+D:/from desktop/AAAAzhuoran/1.soulsync/NFC_test/NFC_Debug_Test/build_flashable/bootloader-prefix/src/bootloader-stamp/bootloader-configure.rule
+D:/from desktop/AAAAzhuoran/1.soulsync/NFC_test/NFC_Debug_Test/build_flashable/bootloader-prefix/src/bootloader-stamp/bootloader-download.rule
+D:/from desktop/AAAAzhuoran/1.soulsync/NFC_test/NFC_Debug_Test/build_flashable/bootloader-prefix/src/bootloader-stamp/bootloader-install.rule
+D:/from desktop/AAAAzhuoran/1.soulsync/NFC_test/NFC_Debug_Test/build_flashable/bootloader-prefix/src/bootloader-stamp/bootloader-mkdir.rule
+D:/from desktop/AAAAzhuoran/1.soulsync/NFC_test/NFC_Debug_Test/build_flashable/bootloader-prefix/src/bootloader-stamp/bootloader-patch.rule
+D:/from desktop/AAAAzhuoran/1.soulsync/NFC_test/NFC_Debug_Test/build_flashable/bootloader-prefix/src/bootloader-stamp/bootloader-update.rule

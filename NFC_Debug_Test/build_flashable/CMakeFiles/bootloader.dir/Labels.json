@@ -1,0 +1,43 @@
+{
+	"sources" : 
+	[
+		{
+			"file" : "D:/from desktop/AAAAzhuoran/1.soulsync/NFC_test/NFC_Debug_Test/build_flashable/CMakeFiles/bootloader"
+		},
+		{
+			"file" : "D:/from desktop/AAAAzhuoran/1.soulsync/NFC_test/NFC_Debug_Test/build_flashable/CMakeFiles/bootloader.rule"
+		},
+		{
+			"file" : "D:/from desktop/AAAAzhuoran/1.soulsync/NFC_test/NFC_Debug_Test/build_flashable/CMakeFiles/bootloader-complete.rule"
+		},
+		{
+			"file" : "D:/from desktop/AAAAzhuoran/1.soulsync/NFC_test/NFC_Debug_Test/build_flashable/bootloader-prefix/src/bootloader-stamp/bootloader-build.rule"
+		},
+		{
+			"file" : "D:/from desktop/AAAAzhuoran/1.soulsync/NFC_test/NFC_Debug_Test/build_flashable/bootloader-prefix/src/bootloader-stamp/bootloader-configure.rule"
+		},
+		{
+			"file" : "D:/from desktop/AAAAzhuoran/1.soulsync/NFC_test/NFC_Debug_Test/build_flashable/bootloader-prefix/src/bootloader-stamp/bootloader-download.rule"
+		},
+		{
+			"file" : "D:/from desktop/AAAAzhuoran/1.soulsync/NFC_test/NFC_Debug_Test/build_flashable/bootloader-prefix/src/bootloader-stamp/bootloader-install.rule"
+		},
+		{
+			"file" : "D:/from desktop/AAAAzhuoran/1.soulsync/NFC_test/NFC_Debug_Test/build_flashable/bootloader-prefix/src/bootloader-stamp/bootloader-mkdir.rule"
+		},
+		{
+			"file" : "D:/from desktop/AAAAzhuoran/1.soulsync/NFC_test/NFC_Debug_Test/build_flashable/bootloader-prefix/src/bootloader-stamp/bootloader-patch.rule"
+		},
+		{
+			"file" : "D:/from desktop/AAAAzhuoran/1.soulsync/NFC_test/NFC_Debug_Test/build_flashable/bootloader-prefix/src/bootloader-stamp/bootloader-update.rule"
+		}
+	],
+	"target" : 
+	{
+		"labels" : 
+		[
+			"bootloader"
+		],
+		"name" : "bootloader"
+	}
+}

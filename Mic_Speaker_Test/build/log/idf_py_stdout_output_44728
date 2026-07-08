@@ -1,0 +1,52 @@
+Command: ninja flash
+[1/5] C:\Windows\system32\cmd.exe /C "cd /D D:\from_desktop\AAAAzhuoran\1.soulsync\V2\Mic_Speaker_Test\build\esp-idf\esptool_py && C:\Espressif\tools\python\v5.5.4\venv\Scripts\python.exe D:/esp/v5.5.4/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 partition --type app D:/from_desktop/AAAAzhuoran/1.soulsync/V2/Mic_Speaker_Test/build/partition_table/partition-table.bin D:/from_desktop/AAAAzhuoran/1.soulsync/V2/Mic_Speaker_Test/build/audio_duplex_test.bin"
+audio_duplex_test.bin binary size 0x43780 bytes. Smallest app partition is 0x100000 bytes. 0xbc880 bytes (74%) free.
+[2/5] Performing build step for 'bootloader'
+[1/1] C:\Windows\system32\cmd.exe /C "cd /D D:\from_desktop\AAAAzhuoran\1.soulsync\V2\Mic_Speaker_Test\build\bootloader\esp-idf\esptool_py && C:\Espressif\tools\python\v5.5.4\venv\Scripts\python.exe D:/esp/v5.5.4/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 D:/from_desktop/AAAAzhuoran/1.soulsync/V2/Mic_Speaker_Test/build/bootloader/bootloader.bin"
+Bootloader binary size 0x5160 bytes. 0x2ea0 bytes (36%) free.
+[3/5] No install step for 'bootloader'
+[4/5] Completed 'bootloader'
+[4/5] C:\Windows\system32\cmd.exe /C "cd /D D:\esp\v5.5.4\esp-idf\components\esptool_py && C:\Espressif\tools\cmake\3.30.2\bin\cmake.exe -D IDF_PATH=D:/esp/v5.5.4/esp-idf -D SERIAL_TOOL=C:/Espressif/tools/python/v5.5.4/venv/Scripts/python.exe;;D:/esp/v5.5.4/esp-idf/components/esptool_py/esptool/esptool.py;--chip;esp32s3 -D SERIAL_TOOL_ARGS=--before=default_reset;--after=hard_reset;write_flash;@flash_args -D WORKING_DIRECTORY=D:/from_desktop/AAAAzhuoran/1.soulsync/V2/Mic_Speaker_Test/build -P D:/esp/v5.5.4/esp-idf/components/esptool_py/run_serial_tool.cmake"
+esptool.py --chip esp32s3 -p COM22 -b 460800 --before=default_reset --after=hard_reset write_flash --flash_mode dio --flash_freq 80m --flash_size 2MB 0x0 bootloader/bootloader.bin 0x10000 audio_duplex_test.bin 0x8000 partition_table/partition-table.bin
+esptool.py v4.12.dev2
+Serial port COM22
+Connecting...
+Chip is ESP32-S3 (QFN56) (revision v0.2)
+Features: WiFi, BLE, Embedded PSRAM 8MB (AP_3v3)
+Crystal is 40MHz
+USB mode: USB-Serial/JTAG
+MAC: a4:cb:8f:c3:c7:78
+Uploading stub...
+Running stub...
+Stub running...
+Changing baud rate to 460800
+Changed.
+Configuring flash size...
+Flash will be erased from 0x00000000 to 0x00005fff...
+Flash will be erased from 0x00010000 to 0x00053fff...
+Flash will be erased from 0x00008000 to 0x00008fff...
+SHA digest in image updated
+Compressed 20832 bytes to 13347...
+Writing at 0x00000000... (100 %)
+Wrote 20832 bytes (13347 compressed) at 0x00000000 in 0.2 seconds (effective 757.8 kbit/s)...
+Hash of data verified.
+Compressed 276352 bytes to 149525...
+Writing at 0x00010000... (10 %)
+Writing at 0x0001c620... (20 %)
+Writing at 0x00024662... (30 %)
+Writing at 0x0002af95... (40 %)
+Writing at 0x00031818... (50 %)
+Writing at 0x00038724... (60 %)
+Writing at 0x0003f19a... (70 %)
+Writing at 0x00045f7c... (80 %)
+Writing at 0x0004bec0... (90 %)
+Writing at 0x00052726... (100 %)
+Wrote 276352 bytes (149525 compressed) at 0x00010000 in 1.4 seconds (effective 1549.6 kbit/s)...
+Hash of data verified.
+Compressed 3072 bytes to 103...
+Writing at 0x00008000... (100 %)
+Wrote 3072 bytes (103 compressed) at 0x00008000 in 0.0 seconds (effective 989.5 kbit/s)...
+Hash of data verified.
+
+Leaving...
+Hard resetting via RTS pin...

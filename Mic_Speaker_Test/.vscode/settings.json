@@ -1,0 +1,16 @@
+{
+  "idf.customExtraVars": {
+    "IDF_TARGET": "esp32s3"
+  },
+  "idf.currentSetup": "D:\\esp\\v5.5.4\\esp-idf",
+  "idf.portWin": "COM22",
+  "idf.openOcdConfigs": [
+    "board/esp32s3-builtin.cfg"
+  ],
+  "clangd.path": "C:\\Espressif\\tools\\esp-clang\\esp-19.1.2_20250312\\esp-clang\\bin\\clangd.exe",
+  "clangd.arguments": [
+    "--background-index",
+    "--query-driver=**",
+    "--compile-commands-dir=d:\\from_desktop\\AAAAzhuoran\\1.soulsync\\V2\\Mic_Speaker_Test\\build"
+  ]
+}

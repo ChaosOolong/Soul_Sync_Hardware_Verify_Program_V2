@@ -1,0 +1,24 @@
+{
+    "target": "esp32s3",
+    "builds": [
+        {
+            "name": "esp32-soul-sync-test02",
+            "sdkconfig_append": [
+                "CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y",
+                "CONFIG_PARTITION_TABLE_CUSTOM_FILENAME=\"partitions/v2/8m.csv\"",
+
+                "CONFIG_SPIRAM=y",
+                "CONFIG_SPIRAM_MODE_OCT=y",
+                "CONFIG_SPIRAM_TYPE_AUTO=y",
+                "CONFIG_SPIRAM_SPEED_80M=y",
+                "CONFIG_SPIRAM_BOOT_INIT=y",
+                "CONFIG_SPIRAM_USE_MALLOC=y",
+
+                "CONFIG_LANGUAGE_EN_US=y",
+                "CONFIG_CODEC_ES8311_SUPPORT=y",
+                "CONFIG_CODEC_ES7210_SUPPORT=y",
+                "CONFIG_WAKE_WORD_DISABLED=y"
+            ]
+        }
+    ]
+}

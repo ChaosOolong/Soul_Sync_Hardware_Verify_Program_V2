@@ -1,0 +1,3 @@
+# Keep the debug app logs on the ESP32-S3 USB Serial/JTAG port (COM11 here).
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
