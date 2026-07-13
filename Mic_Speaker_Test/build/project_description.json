@@ -1,7 +1,7 @@
 {
     "version":            "1.2",
     "project_name":       "audio_duplex_test",
-    "project_version":    "1",
+    "project_version":    "d8c7143-dirty",
     "project_path":       "D:/from_desktop/AAAAzhuoran/1.soulsync/V2/Mic_Speaker_Test",
     "idf_path":           "D:/esp/v5.5.4/esp-idf",
     "build_dir":          "D:/from_desktop/AAAAzhuoran/1.soulsync/V2/Mic_Speaker_Test/build",
@@ -11,7 +11,7 @@
     "app_elf":            "audio_duplex_test.elf",
     "app_bin":            "audio_duplex_test.bin",
     "build_type":         "flash_app",
-    "git_revision":       "v5.5.4",
+    "git_revision":       "v5.5.4-dirty",
     "target":             "esp32s3",
     "rev":                "",
     "min_rev":            "0",

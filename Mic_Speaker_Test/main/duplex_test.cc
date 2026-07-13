@@ -43,8 +43,8 @@
 #define ES7210_CHANNELS          4
 
 //threshold
-    #define BARGE_THRESHOLD          2500
-#define BARGE_CONSECUTIVE_FRAMES 2
+    #define BARGE_THRESHOLD          5000
+    #define BARGE_CONSECUTIVE_FRAMES 2
 
 static i2c_master_bus_handle_t s_i2c_bus = nullptr;
 
