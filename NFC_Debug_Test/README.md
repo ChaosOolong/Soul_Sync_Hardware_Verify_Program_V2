@@ -2,7 +2,7 @@
 
 Minimal ESP-IDF project for PN7150 NFC bring-up on the SoulSync ESP32-S3 board.
 
-The project reuses pin definitions from `../SoulSync_Voice_Test_Music/main/config.h`:
+Pin configuration:
 
 - I2C SCL/SDA: `I2C_SCL_PIN`, `I2C_SDA_PIN`
 - PN7150 VEN/SW: `PN7150_VEN_PIN`

@@ -1,3 +1,5 @@
+# *This is a readme file for old version test program! Will create now readme file later.*
+
 # SOUL-SYNC HARDWARE TEST PROGRAM BASED ON XIAOZHI FRAMEWORK
 
 This project is a hardware bring-up and validation test built on top of the XiaoZhi framework for a custom ESP32-S3-based device. It is used to verify whether the core hardware modules can be initialized and operated correctly within the XiaoZhi software architecture, including display, audio, communication, power monitoring, sensing, and external peripheral interfaces.
