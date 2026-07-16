@@ -1,7 +1,7 @@
 {
     "version":            "1.2",
     "project_name":       "audio_duplex_test",
-    "project_version":    "d8c7143-dirty",
+    "project_version":    "18e61c7-dirty",
     "project_path":       "D:/from_desktop/AAAAzhuoran/1.soulsync/V2/Mic_Speaker_Test",
     "idf_path":           "D:/esp/v5.5.4/esp-idf",
     "build_dir":          "D:/from_desktop/AAAAzhuoran/1.soulsync/V2/Mic_Speaker_Test/build",

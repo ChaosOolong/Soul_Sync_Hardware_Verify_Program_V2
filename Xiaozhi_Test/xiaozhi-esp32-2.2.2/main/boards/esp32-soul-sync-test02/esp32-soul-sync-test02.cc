@@ -70,6 +70,9 @@
 #define BMI270_STATUS_REG         0x03
 #define BMI270_ACC_DATA_START_REG 0x0C
 
+#define VIBRATION_MOTOR_ON_LEVEL     0
+#define VIBRATION_MOTOR_OFF_LEVEL    1
+
 // Avoid C++ compound-literal lifetime issues by defining command data separately.
 static uint8_t sh8601_cmd_fe[] = {0x00};
 static uint8_t sh8601_cmd_c4[] = {0x80};
@@ -91,9 +94,22 @@ static const sh8601_lcd_init_cmd_t vendor_specific_init[] = {
     {0x63, sh8601_cmd_63, sizeof(sh8601_cmd_63), 0},
     {0x2A, sh8601_cmd_2a, sizeof(sh8601_cmd_2a), 0},
     {0x2B, sh8601_cmd_2b, sizeof(sh8601_cmd_2b), 60},
+   // {0x12, nullptr, 0, 0},
     {0x11, nullptr, 0, 60},
     {0x29, nullptr, 0, 0},
 };
+
+static void RounderEventCallback(lv_event_t* event) {
+    lv_area_t* area = lv_event_get_invalidated_area(event);
+
+    if (area == nullptr) {
+        return;
+    }
+
+    area->x1 &= ~0x01;
+    area->x2 |= 0x01;
+}
+
 
 class CustomBacklight : public Backlight {
 public:
@@ -119,8 +135,97 @@ private:
     esp_lcd_panel_io_handle_t panel_io_ = nullptr;
 };
 
+
+class CustomRoundLcdDisplay : public SpiLcdDisplay {
+public:
+    CustomRoundLcdDisplay(
+        esp_lcd_panel_io_handle_t panel_io,
+        esp_lcd_panel_handle_t panel,
+        int width,
+        int height,
+        int offset_x,
+        int offset_y,
+        bool mirror_x,
+        bool mirror_y,
+        bool swap_xy
+    )
+        : SpiLcdDisplay(
+              panel_io,
+              panel,
+              width,
+              height,
+              offset_x,
+              offset_y,
+              mirror_x,
+              mirror_y,
+              swap_xy
+          ) {
+        DisplayLockGuard lock(this);
+
+        // 防止时间、网络和电量信息过于靠近圆屏边缘
+        if (status_bar_ != nullptr) {
+            lv_obj_set_style_pad_left(
+                status_bar_,
+                width / 10,
+                LV_PART_MAIN
+            );
+
+            lv_obj_set_style_pad_right(
+                status_bar_,
+                width / 10,
+                LV_PART_MAIN
+            );
+        }
+
+        // 修正局部刷新区域的奇偶对齐
+        if (display_ != nullptr) {
+            lv_display_add_event_cb(
+                display_,
+                RounderEventCallback,
+                LV_EVENT_INVALIDATE_AREA,
+                nullptr
+            );
+
+            ESP_LOGI(TAG, "LCD invalidation rounder callback installed");
+        }
+    }
+};
+
+
+
+
+
 class SoulSyncTest02 : public WifiBoard {
 private:
+    void VibrateMotor(uint32_t duration_ms) {
+        ESP_LOGI(TAG, "Motor ON for %lu ms",
+                static_cast<unsigned long>(duration_ms));
+
+        // close first
+        gpio_set_level(VIBRATION_MOTOR_PIN, VIBRATION_MOTOR_OFF_LEVEL);
+        vTaskDelay(pdMS_TO_TICKS(10));
+
+        // open motor GPIO
+        gpio_set_level(VIBRATION_MOTOR_PIN, VIBRATION_MOTOR_ON_LEVEL);
+        vTaskDelay(pdMS_TO_TICKS(duration_ms));
+
+        // Close motor GPIO
+        gpio_set_level(VIBRATION_MOTOR_PIN, VIBRATION_MOTOR_OFF_LEVEL);
+
+        ESP_LOGI(TAG, "Motor OFF");
+    }
+
+    void VibratePattern(int count,
+                        uint32_t on_ms = 150,
+                        uint32_t interval_ms = 120) {
+        for (int i = 0; i < count; ++i) {
+            VibrateMotor(on_ms);
+
+            if (i < count - 1) {
+                vTaskDelay(pdMS_TO_TICKS(interval_ms));
+            }
+        }
+    }
     bool DebugCheck(esp_err_t ret, const char* expr, const char* func, int line) {
         if (ret == ESP_OK) {
             return true;
@@ -230,8 +335,8 @@ private:
         // BoxAudioCodec will control PA when output is enabled.
         gpio_set_level(AUDIO_PA_CTRL_PIN, AUDIO_PA_DISABLE_LEVEL);
 
-        // Your previous test code used 1 as idle for motor and NFC switch.
-        gpio_set_level(VIBRATION_MOTOR_PIN, 1);
+
+        gpio_set_level(VIBRATION_MOTOR_PIN, VIBRATION_MOTOR_OFF_LEVEL);
         gpio_set_level(NFC_SW_PIN, 1);
 
         ESP_LOGI(TAG, "GPIO outputs initialized; PA GPIO%d disabled level=%d",
@@ -341,7 +446,7 @@ private:
         io_config.cs_gpio_num = EXAMPLE_PIN_NUM_LCD_CS;
         io_config.dc_gpio_num = GPIO_NUM_NC;
         io_config.spi_mode = 0;
-        io_config.pclk_hz = 20 * 1000 * 1000;
+        io_config.pclk_hz = 10 * 1000 * 1000;
         io_config.trans_queue_depth = 10;
         io_config.lcd_cmd_bits = 32;
         io_config.lcd_param_bits = 8;
@@ -370,10 +475,16 @@ private:
             .vendor_config = &vendor_config,
         };
 
-        DBG_CHECK(esp_lcd_new_panel_sh8601(panel_io_, &panel_config, &panel_));
-        DBG_CHECK(esp_lcd_panel_reset(panel_));
-        DBG_CHECK(esp_lcd_panel_init(panel_));
-        DBG_CHECK(esp_lcd_panel_disp_on_off(panel_, true));
+    DBG_CHECK(esp_lcd_new_panel_sh8601(
+        panel_io_,
+        &panel_config,
+        &panel_
+    ));
+
+    DBG_CHECK(esp_lcd_panel_reset(panel_));
+    DBG_CHECK(esp_lcd_panel_init(panel_));
+    DBG_CHECK(esp_lcd_panel_disp_on_off(panel_, true));
+
 
         esp_err_t err = esp_lcd_panel_swap_xy(panel_, DISPLAY_SWAP_XY);
         if (err == ESP_ERR_NOT_SUPPORTED) {
@@ -389,7 +500,7 @@ private:
             DBG_CHECK(err);
         }
 
-        display_ = new SpiLcdDisplay(
+        display_ = new CustomRoundLcdDisplay(
             panel_io_,
             panel_,
             DISPLAY_WIDTH,
@@ -722,16 +833,30 @@ public:
         vTaskDelay(pdMS_TO_TICKS(500));
 
         bool all_ok = true;
-
+        
+        //GPIO LOG
+        ESP_LOGI(TAG,
+         "Motor GPIO%d configured, ON=%d OFF=%d",
+         VIBRATION_MOTOR_PIN,
+         VIBRATION_MOTOR_ON_LEVEL,
+         VIBRATION_MOTOR_OFF_LEVEL);
         // Each step prints BEGIN / OK / FAIL. It will continue after failures,
         // so you can see all suspicious modules instead of a silent reboot.
         all_ok &= RunStep("I2C bus", [this]() {
             return InitializeI2c();
         });
-
-        all_ok &= RunStep("GPIO outputs", [this]() {
+        bool gpio_outputs_ok = RunStep("GPIO outputs", [this]() {
             return InitializeGpioOutputs();
         });
+
+        all_ok &= gpio_outputs_ok;
+
+        if (gpio_outputs_ok) {
+            RunStep("Motor test after GPIO initialization", [this]() {
+                VibratePattern(1, 250);
+                return true;
+            });
+        }
 
         all_ok &= RunStep("GPIO inputs", [this]() {
             return InitializeGpioInputs();
@@ -746,9 +871,20 @@ public:
             return true;
         });
 
-        all_ok &= RunStep("Display", [this]() {
+        bool display_ok = RunStep("Display", [this]() {
             return InitializeDisplay();
         });
+
+        all_ok &= display_ok;
+
+        if (display_ok) {
+            vTaskDelay(pdMS_TO_TICKS(800));
+
+            RunStep("Motor test after display initialization", [this]() {
+                VibratePattern(2, 180, 150);
+                return true;
+            });
+        }
 
         all_ok &= RunStep("Tools", [this]() {
             InitializeTools();
@@ -773,9 +909,9 @@ public:
         }
 
         // Uncomment one by one only when needed.
-        // TestBatteryAdc();
+         TestBatteryAdc();
         // TestTfCardBasic();
-        // TestBasicPins();
+         TestBasicPins();
 
         ESP_LOGI(TAG, "SoulSyncTest02 debug boot finished");
     }
