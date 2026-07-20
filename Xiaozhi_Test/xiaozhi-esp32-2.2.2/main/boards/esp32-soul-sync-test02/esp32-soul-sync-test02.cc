@@ -24,6 +24,7 @@
 #include <esp_adc/adc_oneshot.h>
 #include <esp_adc/adc_cali.h>
 #include <esp_adc/adc_cali_scheme.h>
+#include <esp_sleep.h>
 
 #include <sdmmc_cmd.h>
 #include "driver/sdmmc_host.h"
@@ -48,6 +49,26 @@
 
 #ifndef BATTERY_ADC_CHANNEL
 #define BATTERY_ADC_CHANNEL ADC_CHANNEL_4   // GPIO5 on ESP32-S3 is ADC1_CH4
+#endif
+
+#ifndef LOW_BATTERY_SHUTDOWN_VOLTAGE
+#define LOW_BATTERY_SHUTDOWN_VOLTAGE 3.50f
+#endif
+
+#ifndef LOW_BATTERY_MONITOR_INTERVAL_MS
+#define LOW_BATTERY_MONITOR_INTERVAL_MS 10000
+#endif
+
+#ifndef LOW_BATTERY_CONFIRM_COUNT
+#define LOW_BATTERY_CONFIRM_COUNT 3
+#endif
+
+#ifndef LOW_BATTERY_POWER_HOLD_GPIO
+#define LOW_BATTERY_POWER_HOLD_GPIO GPIO_NUM_NC
+#endif
+
+#ifndef LOW_BATTERY_POWER_HOLD_OFF_LEVEL
+#define LOW_BATTERY_POWER_HOLD_OFF_LEVEL 0
 #endif
 
 #ifndef DISPLAY_QSPI_HOST
@@ -300,6 +321,8 @@ private:
     adc_oneshot_unit_handle_t adc_handle_ = nullptr;
     adc_cali_handle_t adc_cali_handle_ = nullptr;
     bool adc_cali_enabled_ = false;
+    TaskHandle_t battery_monitor_task_ = nullptr;
+    bool low_battery_shutdown_started_ = false;
 
     bool InitializeI2c() {
         i2c_master_bus_config_t i2c_bus_cfg = {
@@ -419,6 +442,112 @@ private:
         float battery_voltage = (mv * 2.0f) / 1000.0f;
         ESP_LOGI(TAG, "Battery raw=%d adc=%dmV battery=%.3fV", raw, mv, battery_voltage);
         return battery_voltage;
+    }
+
+    void StartBatteryMonitor() {
+        if (adc_handle_ == nullptr) {
+            ESP_LOGW(TAG, "Skip battery monitor because ADC is not initialized");
+            return;
+        }
+
+        if (battery_monitor_task_ != nullptr) {
+            return;
+        }
+
+        BaseType_t ret = xTaskCreate(
+            [](void* arg) {
+                auto self = static_cast<SoulSyncTest02*>(arg);
+                self->BatteryMonitorLoop();
+            },
+            "battery_monitor",
+            4096,
+            this,
+            3,
+            &battery_monitor_task_
+        );
+
+        if (ret == pdPASS) {
+            ESP_LOGI(TAG,
+                     "Battery monitor started: shutdown below %.2fV, interval=%dms, confirm=%d",
+                     LOW_BATTERY_SHUTDOWN_VOLTAGE,
+                     LOW_BATTERY_MONITOR_INTERVAL_MS,
+                     LOW_BATTERY_CONFIRM_COUNT);
+        } else {
+            battery_monitor_task_ = nullptr;
+            ESP_LOGE(TAG, "Failed to start battery monitor task");
+        }
+    }
+
+    void BatteryMonitorLoop() {
+        int low_count = 0;
+
+        while (true) {
+            float voltage = ReadBatteryVoltage();
+            if (voltage > 0.0f && voltage < LOW_BATTERY_SHUTDOWN_VOLTAGE) {
+                low_count++;
+                ESP_LOGW(TAG,
+                         "Low battery %.3fV below %.2fV (%d/%d)",
+                         voltage,
+                         LOW_BATTERY_SHUTDOWN_VOLTAGE,
+                         low_count,
+                         LOW_BATTERY_CONFIRM_COUNT);
+
+                if (low_count >= LOW_BATTERY_CONFIRM_COUNT) {
+                    ShutdownForLowBattery(voltage);
+                }
+            } else {
+                if (low_count > 0) {
+                    ESP_LOGI(TAG, "Battery voltage recovered to %.3fV", voltage);
+                }
+                low_count = 0;
+            }
+
+            vTaskDelay(pdMS_TO_TICKS(LOW_BATTERY_MONITOR_INTERVAL_MS));
+        }
+    }
+
+    void ShutdownForLowBattery(float voltage) {
+        if (low_battery_shutdown_started_) {
+            return;
+        }
+        low_battery_shutdown_started_ = true;
+
+        ESP_LOGW(TAG, "Battery %.3fV is too low, shutting down", voltage);
+
+        if (display_ != nullptr) {
+            display_->ShowNotification("LOW BATTERY", 1000);
+        }
+        vTaskDelay(pdMS_TO_TICKS(1000));
+
+        gpio_set_level(AUDIO_PA_CTRL_PIN, AUDIO_PA_DISABLE_LEVEL);
+        gpio_set_level(VIBRATION_MOTOR_PIN, VIBRATION_MOTOR_OFF_LEVEL);
+        gpio_set_level(NFC_SW_PIN, 0);
+
+        if (panel_ != nullptr) {
+            esp_lcd_panel_disp_on_off(panel_, false);
+        }
+
+        ReleasePowerHoldPinForShutdown(LOW_BATTERY_POWER_HOLD_GPIO);
+
+        ESP_LOGW(TAG, "Entering deep sleep because battery is below %.2fV", LOW_BATTERY_SHUTDOWN_VOLTAGE);
+        vTaskDelay(pdMS_TO_TICKS(100));
+        esp_deep_sleep_start();
+    }
+
+    void ReleasePowerHoldPinForShutdown(gpio_num_t gpio_num) {
+        if (gpio_num == GPIO_NUM_NC) {
+            return;
+        }
+
+        gpio_config_t io_conf = {};
+        io_conf.pin_bit_mask = (1ULL << static_cast<uint32_t>(gpio_num));
+        io_conf.mode = GPIO_MODE_OUTPUT;
+        io_conf.pull_up_en = GPIO_PULLUP_DISABLE;
+        io_conf.pull_down_en = GPIO_PULLDOWN_DISABLE;
+        io_conf.intr_type = GPIO_INTR_DISABLE;
+        gpio_config(&io_conf);
+        gpio_set_level(gpio_num, LOW_BATTERY_POWER_HOLD_OFF_LEVEL);
+        vTaskDelay(pdMS_TO_TICKS(200));
     }
 
     bool InitializeSpi() {
@@ -912,6 +1041,8 @@ public:
          TestBatteryAdc();
         // TestTfCardBasic();
          TestBasicPins();
+
+        StartBatteryMonitor();
 
         ESP_LOGI(TAG, "SoulSyncTest02 debug boot finished");
     }

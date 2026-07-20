@@ -33,6 +33,12 @@
 static i2c_master_bus_handle_t s_i2c_bus;
 static i2c_master_dev_handle_t s_pn7150_dev;
 
+static TickType_t ms_to_ticks_at_least_one(uint32_t ms)
+{
+    TickType_t ticks = pdMS_TO_TICKS(ms);
+    return (ticks > 0) ? ticks : 1;
+}
+
 static void debug_usb_console_init(void)
 {
 #if CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG
@@ -189,7 +195,7 @@ static esp_err_t nci_wait_irq_high(uint32_t timeout_ms)
         if (gpio_get_level(PN7150_IRQ_PIN) != 0) {
             return ESP_OK;
         }
-        vTaskDelay(pdMS_TO_TICKS(5));
+        vTaskDelay(ms_to_ticks_at_least_one(5));
     }
 
     return ESP_ERR_TIMEOUT;

@@ -1,0 +1,16 @@
+#ifndef NFC_DEBUG_CONFIG_H_
+#define NFC_DEBUG_CONFIG_H_
+
+#include "driver/gpio.h"
+
+#define I2C_SCL_PIN GPIO_NUM_38
+#define I2C_SDA_PIN GPIO_NUM_39
+
+#define PN7150_SW_PIN GPIO_NUM_45
+#define PN7150_GPIO_PIN GPIO_NUM_46
+#define PN7150_I2C_ADDR 0x28
+
+#define PN7150_VEN_PIN PN7150_SW_PIN
+#define PN7150_IRQ_PIN PN7150_GPIO_PIN
+
+#endif  // NFC_DEBUG_CONFIG_H_
