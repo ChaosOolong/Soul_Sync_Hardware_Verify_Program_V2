@@ -24,7 +24,7 @@
 #define BUTTON_MINUS_GPIO           GPIO_NUM_3
 
 //power
-#define PWR_MK_GPIO                 GPIO_NUM_43
+#define PWR_MK_GPIO                 GPIO_NUM_1
 
 //screens
 #define EXAMPLE_PIN_NUM_LCD_CS      GPIO_NUM_14
@@ -56,7 +56,7 @@
 #define VIBRATION_MOTOR_PIN               GPIO_NUM_41
 
 //IMU
-#define IMU_INT_PIN        GPIO_NUM_44
+#define IMU_INT_PIN        GPIO_NUM_2
 
 //I2C
 #define I2C_SCL_PIN        GPIO_NUM_38
